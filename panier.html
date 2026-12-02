@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon panier — TopFortune</title>
+<meta name="description" content="Vérifie ta commande TopFortune et envoie-la directement sur WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="panier">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">💎</span>
+      <span class="logo-txt">Top<em>Fortune</em></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="index.html">Accueil</a>
+      <a href="robes.html">Robes</a>
+      <a href="chaussures.html">Chaussures</a>
+    </nav>
+    <a href="panier.html" class="cart-btn" aria-label="Mon panier">🛍️<span class="badge" data-badge style="display:none">0</span></a>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="page-head">
+  <h1>Mon panier 🛍️</h1>
+  <p>Vérifie ta commande, puis envoie-la sur WhatsApp en un clic.</p>
+</div>
+
+<div class="panier-wrap">
+  <div class="panier-liste" id="panier"></div>
+
+  <aside class="recap" id="recap" style="display:none">
+    <h3>Récapitulatif</h3>
+    <div class="recap-row"><span>Sous-total</span><b id="sous-total">0 FCFA</b></div>
+    <div class="recap-row"><span>Livraison à Lomé</span><b>À confirmer</b></div>
+    <div class="recap-total"><span>Total</span><b id="total">0 FCFA</b></div>
+    <button class="btn-wa" onclick="commanderWhatsApp()">💬 Commander sur WhatsApp</button>
+    <button class="btn-ghost" onclick="viderPanier()">Vider le panier</button>
+  </aside>
+</div>
+
+<div class="empty" id="panier-vide" style="display:none">
+  <div class="empty-emoji">🛍️</div>
+  <h3>Ton panier est vide</h3>
+  <p>Découvre nos robes et chaussures de la nouvelle collection.</p>
+  <a href="robes.html" class="btn-primary">Voir les robes</a>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="logo"><span class="logo-mark">💎</span><span class="logo-txt">Top<em>Fortune</em></span></div>
+      <p>Robes • Chaussures • Élégance<br>Lomé, Togo</p>
+    </div>
+    <div>
+      <h5>Boutique</h5>
+      <p><a href="robes.html">Robes</a></p>
+      <p><a href="chaussures.html">Chaussures</a></p>
+      <p><a href="panier.html">Mon panier</a></p>
+    </div>
+    <div>
+      <h5>Contact</h5>
+      <p><a href="#" onclick="contactWhatsApp();return false;">WhatsApp</a></p>
+      <p><a href="#">Instagram</a></p>
+      <p><a href="#">TikTok</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 TopFortune — Tous droits réservés.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
