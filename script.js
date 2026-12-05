@@ -2,7 +2,7 @@
    ⚙️  CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  whatsapp: "22898327019",
+  whatsapp: "22891107494",
   boutique: "TopFortune"
 };
 
@@ -19,43 +19,47 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const PRODUITS = [
   { id:"r1", cat:"robes", nom:"Robe moulnte noire dos nu col montant", desc:"Parfaite pour les soirées",
     prix:5000, tailles:["S","M","L"], badge:"Nouveau",
-    img:"robe1.jpg", video:"robe1.mp4" },
+    images:["robe1.jpg", "robe1-dos.jpg", "robe1-detail.jpg"], // 👈 Tableau d'images
+    video:"robe1.mp4" },
 
   { id:"r2", cat:"robes", nom:"Robe Élégante Dorée", desc:"Pour briller à un mariage",
     prix:10000, tailles:["S","M","L"], badge:"Populaire",
-    img:"robe2.jpg", video:"robe2.mp4" },
+    images:["robe2.jpg", "robe2-dos.jpg"], 
+    video:"robe2.mp4" },
 
   { id:"r3", cat:"robes", nom:"Robe Simple & Classe", desc:"Pour tous les jours",
     prix:20000, tailles:["S","M","L","XL"],
-    img:"robe3.jpg" },
+    images:["robe3.jpg"] },
 
   { id:"r4", cat:"robes", nom:"Robe Wax Premium", desc:"Tissu wax, très confortable",
     prix:35000, tailles:["M","L"], badge:"Édition limitée",
-    img:"robe4.jpg" },
+    images:["robe4.jpg"] },
 
   { id:"r5", cat:"robes", nom:"Robe Wax", desc:"Tissu wax, très confortable",
     prix:35000, tailles:["M","L","XL"], badge:"Édition limitée",
-    img:"robe5.jpg" },
+    images:["robe5.jpg"] },
 
   { id:"r6", cat:"robes", nom:"Premium", desc:"Tissu wax, très confortable",
     prix:35000, tailles:["M","L","XL"], badge:"Édition limitée",
-    img:"robe6.jpg" },
+    images:["robe6.jpg"] },
 
   { id:"c1", cat:"chaussures", nom:"Talons Roses", desc:"Confortables et chics",
     prix:5000, tailles:["36","37","38","39","40"], badge:"Nouveau",
-    img:"chaussure1.PNG", video:"chaussure1.mp4" },
+    images:["chaussure1.PNG", "chaussure1-detail.PNG"], 
+    video:"chaussure1.mp4" },
 
   { id:"c2", cat:"chaussures", nom:"Talons Noirs Classe", desc:"Pour toutes les tenues",
     prix:75000, tailles:["37","38","39","40","41"],
-    img:"chaussure2.PNG" },
+    images:["chaussure2.PNG"] },
 
   { id:"c3", cat:"chaussures", nom:"Sandales Dorées", desc:"Pour l'été",
     prix:15000, tailles:["36","37","38","39"], badge:"Promo",
-    img:"chaussure3.PNG", video:"chaussure3.mp4" },
+    images:["chaussure3.PNG"], 
+    video:"chaussure3.mp4" },
 
   { id:"c4", cat:"chaussures", nom:"Baskets Tendances", desc:"Confort au quotidien",
     prix:2000, tailles:["38","39","40","41"],
-    img:"chaussure4.PNG" }
+    images:["chaussure4.PNG"] }
 ];
 
 const FALLBACK = "https://via.placeholder.com/600x750/ffe4ee/b0004b?text=TopFortune";
@@ -122,8 +126,13 @@ function ajouterAuPanier(id, taille){
   if(!p) return;
   const panier = lirePanier();
   const ligne = panier.find(i => i.id === id && i.taille === taille);
+  
+  // On sauvegarde la première image du tableau pour le panier
+  const imagePanier = (p.images && p.images.length > 0) ? p.images[0] : (p.img || FALLBACK);
+
   if(ligne) ligne.qte++;
-  else panier.push({ id, nom:p.nom, prix:p.prix, img:p.img, taille, qte:1 });
+  else panier.push({ id, nom:p.nom, prix:p.prix, img:imagePanier, taille, qte:1 });
+  
   ecrirePanier(panier);
   toast(`✓ ${p.nom} (${taille}) ajouté au panier`);
 }
@@ -200,11 +209,14 @@ async function supprimerAvisProduit(prodId, avisId) {
    CARTE PRODUIT
    ========================================================= */
 function carteHTML(p){
+  // On récupère la 1ère image du tableau (ou on met l'image par défaut)
+  const imagePrincipale = (p.images && p.images.length > 0) ? p.images[0] : (p.img || FALLBACK);
+
   return `
   <article class="pcard" data-id="${p.id}">
     <div class="pcard-img">
       ${p.badge ? `<span class="tag">${p.badge}</span>` : ""}
-      <img src="${p.img}" alt="${p.nom}" loading="lazy"
+      <img src="${imagePrincipale}" alt="${p.nom}" loading="lazy"
            onerror="this.src='${FALLBACK}'">
       ${p.video ? `<button type="button" class="media-btn" title="Voir la vidéo">🎬 Vidéo</button>` : ""}
     </div>
@@ -374,10 +386,7 @@ async function gererClicCarte(e){
     e.preventDefault();
     if(!confirm("Supprimer cet avis ?")) return;
     const card = delBtn.closest(".pcard");
-    
-    // Optionnel : désactiver le bouton pendant la suppression
     delBtn.disabled = true; 
-    
     await supprimerAvisProduit(card.dataset.id, delBtn.dataset.avisProdDel);
     await rafraichirPanneauAvis(card);
     toast("Avis supprimé");
@@ -396,17 +405,18 @@ async function gererClicCarte(e){
     if(open) await rafraichirPanneauAvis(card);
     return;
   }
-  // 6. Visionneuse photo + vidéo
+  // 6. Visionneuse photo + vidéo (clic sur l'image)
   const cible = e.target.closest(".pcard-img img, .media-btn");
   if(cible){
     const carte = cible.closest(".pcard");
     const produit = PRODUITS.find(x => x.id === carte.dataset.id);
-    if(produit && produit.video) ouvrirMedia(produit);
+    // On ouvre la modal si le produit a soit une vidéo, soit plusieurs images
+    if(produit) ouvrirMedia(produit);
   }
 }
 
 /* =========================================================
-   VISIONNEUSE PHOTO + VIDÉO
+   VISIONNEUSE PHOTO + VIDÉO (MODAL)
    ========================================================= */
 function ouvrirMedia(produit){
   let modal = document.getElementById("media-modal");
@@ -427,20 +437,40 @@ function ouvrirMedia(produit){
       if(e.key === "Escape") fermerMedia();
     });
   }
+
+  // Gestion des images (Tableau ou image unique)
+  const listeImages = produit.images || [produit.img || FALLBACK];
+  const premiereImage = listeImages[0];
+
   const content = modal.querySelector("#media-content");
+  
   content.innerHTML = `
     <h3>${produit.nom}</h3>
     <p class="media-price">${fmt(produit.prix)}</p>
-    <p class="media-label">📸 Photo</p>
+    <p class="media-label">📸 Photos</p>
+    
     <div class="media-photo">
-      <img src="${produit.img}" alt="${produit.nom}" onerror="this.src='${FALLBACK}'">
+      <img id="grande-photo" src="${premiereImage}" alt="${produit.nom}" onerror="this.src='${FALLBACK}'">
     </div>
+    
+    <!-- Affichage des miniatures s'il y a plusieurs photos -->
+    ${listeImages.length > 1 ? `
+      <div class="media-thumbnails">
+        ${listeImages.map((img, index) => `
+          <img src="${img}" class="thumb ${index === 0 ? 'active' : ''}" 
+               onclick="changerPhoto(this, '${img}')" alt="Photo ${index + 1}" 
+               onerror="this.src='${FALLBACK}'">
+        `).join('')}
+      </div>
+    ` : ""}
+
     ${produit.video ? `
       <p class="media-label" style="margin-top:16px">🎬 Vidéo</p>
       <div class="media-video">
         <video src="${produit.video}" controls playsinline preload="metadata"></video>
         <p class="media-err" style="display:none">Vidéo indisponible pour le moment.</p>
       </div>` : ""}`;
+
   const video = content.querySelector("video");
   if(video){
     video.addEventListener("error", () => {
@@ -449,13 +479,23 @@ function ouvrirMedia(produit){
       if(err) err.style.display = "block";
     });
   }
+  
   modal.classList.add("open");
   document.body.style.overflow = "hidden";
 }
+
 function fermerMedia(){
   const modal = document.getElementById("media-modal");
   if(modal){ modal.classList.remove("open"); document.body.style.overflow = ""; }
 }
+
+// Fonction globale pour changer la grande photo au clic sur une miniature
+window.changerPhoto = function(elementMiniature, nouvelleSource) {
+  document.getElementById('grande-photo').src = nouvelleSource;
+  const parent = elementMiniature.parentElement;
+  parent.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  elementMiniature.classList.add('active');
+};
 
 /* =========================================================
    AVIS GÉNÉRAUX (Page d'accueil - localStorage)
