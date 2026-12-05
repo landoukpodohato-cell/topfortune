@@ -2,7 +2,7 @@
    ⚙️  CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  whatsapp: "22891107494",
+  whatsapp: "22898327019",
   boutique: "TopFortune"
 };
 
@@ -17,8 +17,8 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
    👗 PRODUITS
    ========================================================= */
 const PRODUITS = [
-  { id:"r1", cat:"robes", nom:"Robe Chic Rose", desc:"Parfaite pour les soirées",
-    prix:5000, tailles:["S","M","L","XL"], badge:"Nouveau",
+  { id:"r1", cat:"robes", nom:"Robe moulnte noire dos nu col montant", desc:"Parfaite pour les soirées",
+    prix:5000, tailles:["S","M","L"], badge:"Nouveau",
     img:"robe1.jpg", video:"robe1.mp4" },
 
   { id:"r2", cat:"robes", nom:"Robe Élégante Dorée", desc:"Pour briller à un mariage",
