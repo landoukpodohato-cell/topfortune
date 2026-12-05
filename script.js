@@ -2,7 +2,7 @@
    ⚙️  CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  whatsapp: "22898327019",
+  whatsapp: "22891107494",
   boutique: "TopFortune"
 };
 
